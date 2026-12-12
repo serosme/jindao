@@ -22,7 +22,7 @@ const actionTree: CommandPaletteItem[] = [
       },
       {
         label: 'Mise',
-        icon: 'i-lucide-code',
+        icon: 'i-lucide-package',
         action: () => openTerminal([
           // upgrade what's installable
           'mise upgrade',
