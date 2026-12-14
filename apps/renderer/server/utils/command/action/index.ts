@@ -2,11 +2,6 @@ import type { CommandPaletteItem } from '@nuxt/ui'
 
 const actionTree: CommandPaletteItem[] = [
   {
-    label: 'DeepSeek Harness',
-    icon: 'i-lucide-sparkles',
-    action: () => openTerminal('dsh web'),
-  },
-  {
     label: 'Code',
     icon: 'i-lucide-code',
     action: openCodeFromClipboard,
