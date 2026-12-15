@@ -12,10 +12,12 @@ const options = {
   width: 1440,
   height: 900,
   titleBarStyle: 'hidden',
+  icon: fileURLToPath(new URL('../assets/icon.ico', import.meta.url)),
   webPreferences: {
     preload: fileURLToPath(new URL('../preload.cjs', import.meta.url)),
     contextIsolation: true,
     nodeIntegration: false,
+    backgroundThrottling: false,
   },
 } satisfies BrowserWindowConstructorOptions
 
