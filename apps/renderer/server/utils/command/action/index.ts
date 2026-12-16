@@ -2,6 +2,11 @@ import type { CommandPaletteItem } from '@nuxt/ui'
 
 const actionTree: CommandPaletteItem[] = [
   {
+    label: 'Terminal',
+    icon: 'i-lucide-terminal',
+    action: openTerminalFromClipboard,
+  },
+  {
     label: 'Code',
     icon: 'i-lucide-code',
     action: openCodeFromClipboard,
