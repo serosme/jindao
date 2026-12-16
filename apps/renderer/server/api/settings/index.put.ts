@@ -5,7 +5,7 @@ import { defineEventHandler, readBody } from 'nuxt/server'
 export default defineEventHandler(async (event) => {
   const body = await readBody<SettingsInput>(event)
 
-  writeSettings(body)
+  await writeSettings(body)
 
   // 返回服务端当前实际持有的完整设置（含默认值），与 GET 同形
   return readSettings()

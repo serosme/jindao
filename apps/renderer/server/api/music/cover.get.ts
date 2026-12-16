@@ -2,7 +2,7 @@ import { createError, defineEventHandler } from 'nuxt/server'
 import { findPictureByType, readPictures } from 'taglib-wasm/simple'
 
 export default defineEventHandler(async (event) => {
-  const pictures = await readPictures(musicPath(musicId(event)))
+  const pictures = await readPictures(await musicPath(musicId(event)))
   const picture = findPictureByType(pictures, 'FrontCover') || pictures[0]
 
   if (!picture)

@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "pnpm@12.29.0",
   "scripts": {
-    "dev": "run-p --race --silent dev:*",
+    "dev": "run-p --race --silent \"dev:*\"",
     "dev:renderer": "pnpm -F @jindao/renderer dev",
     "dev:desktop": "pnpm -F @jindao/desktop dev",
     "build": "run-s --silent build:renderer build:desktop",

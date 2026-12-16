@@ -8,7 +8,7 @@ function hideBinary(_key: string, value: unknown) {
 }
 
 export default defineEventHandler(async (event) => {
-  const tags = await readTags(musicPath(musicId(event)))
+  const tags = await readTags(await musicPath(musicId(event)))
 
   return {
     tags: {

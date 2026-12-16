@@ -1,4 +1,5 @@
 import type { RequestListener } from 'node:http'
+import type { Settings } from '../../renderer/shared/settings/schema.ts'
 import { createServer } from 'node:http'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -9,6 +10,16 @@ const APP_HOST = 'localhost'
 // 必须与 apps/renderer dev 脚本的 --port 一致
 const APP_PORT = 2080
 export const APP_URL = `http://${APP_HOST}:${APP_PORT}`
+
+// 设置的真源在渲染端，主进程只按需取值
+export async function getSettings(): Promise<Settings> {
+  const response = await fetch(`${APP_URL}/api/settings`)
+
+  if (!response.ok)
+    throw new Error(`Settings API returned HTTP ${response.status}`)
+
+  return await response.json() as Settings
+}
 
 // 端口当实参传，不碰环境变量
 async function startNitroServer() {
@@ -22,13 +33,11 @@ async function startNitroServer() {
 }
 
 // dev 下渲染服务是独立进程，只能轮询；能解析出 JSON 才算就绪
-async function waitForDevServer(): Promise<void> {
+async function waitForDevServer(): Promise<Settings> {
   const deadline = Date.now() + 30_000
   while (Date.now() < deadline) {
     try {
-      const response = await fetch(`${APP_URL}/api/settings`)
-      if (response.ok)
-        return
+      return await getSettings()
     }
     catch {
       // 还没起来，继续轮询
@@ -39,12 +48,12 @@ async function waitForDevServer(): Promise<void> {
   throw new Error(`Renderer server not ready: ${APP_URL}`)
 }
 
-/** 启动渲染服务 */
-export async function startServer(): Promise<void> {
+/** 启动渲染服务，返回首屏要用的设置 */
+export async function startServer(): Promise<Settings> {
   if (app.isPackaged) {
     await startNitroServer()
-    return
+    return await getSettings()
   }
 
-  await waitForDevServer()
+  return await waitForDevServer()
 }

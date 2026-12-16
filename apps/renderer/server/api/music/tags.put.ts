@@ -5,7 +5,7 @@ export default defineEventHandler(async (event) => {
   const body = await readBody<{ title: string, artist: string, album: string, lyrics: string }>(event)
   const taglib = await getTagLib()
 
-  await taglib.edit(musicPath(musicId(event)), (audioFile) => {
+  await taglib.edit(await musicPath(musicId(event)), (audioFile) => {
     audioFile.tag()
       .setTitle(body.title)
       .setArtist(body.artist)

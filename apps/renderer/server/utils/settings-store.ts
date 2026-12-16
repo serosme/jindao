@@ -1,5 +1,5 @@
 import type { Settings, SettingsInput } from '#shared/settings/schema'
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { defaults, stripDefaults, withDefaults } from '#shared/settings/schema'
@@ -8,9 +8,9 @@ import { defaults, stripDefaults, withDefaults } from '#shared/settings/schema'
 const confPath = join(homedir(), '.config', useRuntimeConfig().appName, 'config.json')
 
 /** 文件不存在（首次运行）或 JSON 损坏就用全默认值 */
-export function readSettings(): Settings {
+export async function readSettings(): Promise<Settings> {
   try {
-    return withDefaults(JSON.parse(readFileSync(confPath, 'utf8')))
+    return withDefaults(JSON.parse(await readFile(confPath, 'utf8')))
   }
   catch {
     return defaults()
@@ -18,10 +18,10 @@ export function readSettings(): Settings {
 }
 
 /** 只落盘非默认值；先写临时文件再 rename，避免中断留下半截 JSON */
-export function writeSettings(values: SettingsInput): void {
-  mkdirSync(dirname(confPath), { recursive: true })
+export async function writeSettings(values: SettingsInput): Promise<void> {
+  await mkdir(dirname(confPath), { recursive: true })
 
   const tmpPath = `${confPath}.tmp`
-  writeFileSync(tmpPath, `${JSON.stringify(stripDefaults(values), null, 2)}\n`, 'utf8')
-  renameSync(tmpPath, confPath)
+  await writeFile(tmpPath, `${JSON.stringify(stripDefaults(values), null, 2)}\n`, 'utf8')
+  await rename(tmpPath, confPath)
 }

@@ -1,4 +1,3 @@
-import process from 'node:process'
 import { app, dialog, globalShortcut } from 'electron'
 import { registerIpcHandlers } from './ipc/index.ts'
 import { startServer } from './server/index.ts'
@@ -11,13 +10,18 @@ async function toggleCommandWindow() {
   toggleWindow(win)
 }
 
-// 重启时新老进程短暂共存，所以带 --relaunch 的那份跳过单实例检查
-if (!process.argv.includes('--relaunch') && !app.requestSingleInstanceLock()) {
+if (!app.requestSingleInstanceLock()) {
   app.quit()
 }
 else {
-  // 再次启动时把命令面板唤出来
-  app.on('second-instance', () => void showCommandWindow())
+  let ready = false
+  let showRequested = false
+  app.on('second-instance', () => {
+    if (ready)
+      void showCommandWindow()
+    else
+      showRequested = true
+  })
 
   app.whenReady()
     .then(async () => {
@@ -28,6 +32,10 @@ else {
       // 命令面板隐藏创建，靠 Alt+Space 或托盘唤出
       await ensureCommandWindow()
       createTray()
+
+      ready = true
+      if (showRequested)
+        await showCommandWindow()
 
       // Alt+Space 唤出或收起命令面板
       globalShortcut.register('Alt+Space', () => void toggleCommandWindow())

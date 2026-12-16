@@ -13,9 +13,9 @@ function toWebStream(stream: Readable): ReadableStream {
   return Readable.toWeb(stream) as unknown as ReadableStream
 }
 
-export default defineEventHandler((event) => {
+export default defineEventHandler(async (event) => {
   const id = musicId(event)
-  const path = musicPath(id)
+  const path = await musicPath(id)
   const size = statSync(path).size
   const range = getRequestHeader(event, 'range')
 

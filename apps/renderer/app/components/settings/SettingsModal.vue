@@ -1,8 +1,7 @@
 <script setup lang="ts">
+const props = defineProps<{ settings: ReturnType<typeof useSettings> }>()
 const { isOpen } = useSettingsModal()
-const { groups, loading, read, set, resetGroup, load } = useSettings()
-
-onMounted(load)
+const { groups, loading, read, set, resetGroup } = props.settings
 
 // 弹窗关闭后焦点已被恢复到触发项，把命令面板的搜索框拉回来
 function onAfterLeave() {
